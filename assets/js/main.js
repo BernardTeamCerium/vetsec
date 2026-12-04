@@ -94,6 +94,48 @@
     return lab ? lab.textContent.replace('*', '').trim() : (el.name || 'Field');
   }
 
+  /* Route a submission to the right recipient(s) based on the form's name,
+     the service type, and the location. Falls back to the form's data-mailto. */
+  function resolveRecipient(form) {
+    var base = form.getAttribute('data-mailto') || 'info@vetsec.org';
+    function val(sel) { var e = form.querySelector(sel); return e ? (e.value || '').trim() : ''; }
+    var name = form.getAttribute('name');
+
+    if (name === 'quote') {
+      var svc = val('[name="subject"]');
+      var loc = val('[name="location"]');
+      if (/National Account/i.test(svc)) return 'anaccari@vetsec.com';
+      if (/Guard|Mobile/i.test(svc)) {
+        if (/Phoenix|Tucson/i.test(loc)) return 'mrice@vetsec.com';
+        if (/Las Vegas/i.test(loc))     return 'jhenemyer@vetsec.com';
+        if (/Albuquerque/i.test(loc))   return 'csilva@vetsec.com';
+        return base; // Florida / Other / multi-site
+      }
+      // S3, Monitoring/SOC, Camera, Access Control, Not sure/multiple
+      return 'sfullam@vetsec.com';
+    }
+
+    if (name === 'careers') {
+      var cloc = val('[name="location"]');
+      var pos  = val('[name="position"]');
+      var map = {
+        'Phoenix':     ['mrice@vetsec.com', 'rpercy@vetsec.com', 'kvargas@vetsec.com'],
+        'Albuquerque': ['csilva@vetsec.com', 'asilva@vetsec.com'],
+        'Tucson':      ['kshorter@vetsec.com', 'kclark@vetsec.com'],
+        'Las Vegas':   ['jhenemyer@vetsec.com']
+      };
+      var list = [];
+      Object.keys(map).forEach(function (k) { if (cloc.indexOf(k) > -1) list = map[k].slice(); });
+      if (/\bSOC\b|operator|dispatch/i.test(pos) && list.indexOf('sfullam@vetsec.com') === -1) {
+        list.push('sfullam@vetsec.com');
+      }
+      if (!list.length) list = [base]; // Florida / unknown -> HR default
+      return list.join(',');
+    }
+
+    return base;
+  }
+
   document.querySelectorAll('form[data-form]').forEach(function (form) {
     form.setAttribute('novalidate', '');
     // clear invalid state as the user fixes fields
@@ -122,7 +164,7 @@
 
       var endpoint = form.getAttribute('data-endpoint');
       var isNetlify = form.hasAttribute('data-netlify');
-      var mailto = form.getAttribute('data-mailto') || 'info@vetsec.org';
+      var mailto = resolveRecipient(form);
       var btn = form.querySelector('button[type="submit"]');
 
       function busy(on) {
