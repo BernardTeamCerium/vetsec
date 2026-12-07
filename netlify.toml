@@ -13,3 +13,8 @@
   for = "/new-hire-resources.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/update-log.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
