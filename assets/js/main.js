@@ -165,6 +165,10 @@
       var endpoint = form.getAttribute('data-endpoint');
       var isNetlify = form.hasAttribute('data-netlify');
       var mailto = resolveRecipient(form);
+      // Record the resolved recipient on the submission so Netlify (via a
+      // notification, Zapier zap, or function) can route it to the right inbox.
+      var routeField = form.querySelector('[name="route_to"]');
+      if (routeField) routeField.value = mailto;
       var btn = form.querySelector('button[type="submit"]');
 
       function busy(on) {

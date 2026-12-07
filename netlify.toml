@@ -1,0 +1,15 @@
+# Netlify configuration for the Vet-Sec static site.
+# The site is plain static HTML/CSS/JS, so there is no build step —
+# Netlify publishes the repository root as-is and auto-detects the
+# `data-netlify="true"` forms (quote + careers) at deploy time.
+
+[build]
+  publish = "."
+  command = ""
+
+# Keep humans from stumbling onto the unlinked new-hire resources page
+# via search engines (it is already noindex in the page itself).
+[[headers]]
+  for = "/new-hire-resources.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

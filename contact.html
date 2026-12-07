@@ -82,6 +82,7 @@
               <p style="color:var(--text-muted); margin:.5rem 0 1.5rem;">Fields marked <span style="color:var(--red);">*</span> are required.<br />We'll reply by phone or email.</p>
               <form data-form name="quote" method="POST" data-netlify="true" netlify-honeypot="company_website" data-mailto="owners@vetsec.com" data-subject="Security quote request" data-endpoint="">
                 <input type="hidden" name="form-name" value="quote" />
+                <input type="hidden" name="route_to" />
                 <div class="form-row">
                   <div class="field"><label for="q-name">Name <span class="req">*</span></label><input id="q-name" name="name" type="text" autocomplete="name" required /><p class="field-error">Please enter your name.</p></div>
                   <div class="field"><label for="q-company">Company / property</label><input id="q-company" name="company" type="text" autocomplete="organization" /></div>
