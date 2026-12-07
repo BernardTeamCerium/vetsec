@@ -15,15 +15,15 @@ permissions:
   pages: write
   id-token: write
 
+# Avoid cancelling an in-flight deploy (a cancelled run can leave a stale
+# artifact that breaks the next deploy); let runs queue instead.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build and upload the site as a Pages artifact (exactly one per run).
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,6 +37,16 @@ jobs:
         with:
           path: .
 
+  # Deploy the artifact produced by the build job. Separating the jobs avoids
+  # the single-job race where deploy-pages occasionally sees 0 (or duplicate)
+  # artifacts.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
