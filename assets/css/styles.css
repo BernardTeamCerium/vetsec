@@ -459,6 +459,9 @@ strong { font-weight: 600; color: var(--ink); }
   border: 1px solid var(--line); margin-bottom: 1rem;
 }
 .roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 1.1rem; }
+.portrait--tbd { display: grid; place-items: center; background: var(--navy-800); }
+.portrait--tbd svg { width: 36%; height: 36%; color: rgba(255,255,255,.26); }
+.member--tbd h3 { color: var(--steel); }
 .roster .member { padding: 1rem; }
 /* Directors: Amy on the top row, the other four beneath, names on one line */
 .roster--dir { grid-template-columns: repeat(4, 1fr); align-items: start; justify-items: stretch; }
