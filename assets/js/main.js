@@ -185,20 +185,14 @@
         setStatus(form, 'ok', 'Opening your email app to finish sending. If nothing happens, email us at ' + mailto + '.');
       }
 
-      // Path 1: Netlify Forms — AJAX POST (url-encoded) to the form's action.
-      // On Netlify this is captured natively with zero configuration; on any
-      // other host the POST fails and we fall back to email.
+      // Path 1: Netlify Forms — submit the form natively so Netlify captures it
+      // and then shows the thank-you page (the form's action). Native submission
+      // is the reliable method; the AJAX approach failed silently on some setups.
       if (isNetlify) {
         busy(true);
         setStatus(form, 'ok', 'Sending…');
-        var body = new URLSearchParams(new FormData(form)).toString();
-        fetch(form.getAttribute('action') || '/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body
-        }).then(function (res) {
-          if (res.ok) { succeed(); } else { throw new Error('Bad status ' + res.status); }
-        }).catch(fallbackToEmail).finally(function () { busy(false); });
+        // Use the prototype method in case a field happens to be named "submit".
+        HTMLFormElement.prototype.submit.call(form);
         return;
       }
 
